@@ -1,0 +1,46 @@
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Laravel
+storage/
+bootstrap/cache/
+vendor/
+node_modules/
+
+# Build
+public/build/
+public/hot
+public/storage
+
+# Logs
+*.log
+storage/logs/
+storage/pail/
+
+# Testing
+.phpunit.cache
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.sqlite
+*.sqlite-journal
+
+# Misc
+Homestead.json
+Homestead.yaml
+.zed
+.fleet
+.phpactor.json
