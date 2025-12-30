@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CourseEnrollment extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $table = 'course_enrollment';
+
+    // Composite primary key - no single id column
+    protected $primaryKey = null;
+    protected $keyType = 'array';
+    public $incrementing = false;
 
     protected $fillable = [
         'course_id',

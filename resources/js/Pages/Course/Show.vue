@@ -57,71 +57,71 @@ const getModuleLessons = (moduleId) => {
     <AppLayout>
         <Head :title="course.title" />
 
-        <div class="min-h-screen bg-paper">
+        <div class="min-h-screen bg-stone-50">
             <!-- Course Header -->
-            <div class="bg-stone-800 text-white py-12">
-                <div class="max-w-4xl mx-auto px-6">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="flex items-center gap-2 text-stone-400 text-sm mb-4">
-                                <span>Course</span>
-                                <span>/</span>
-                                <span class="text-stone-300">{{ course.status }}</span>
-                            </div>
-                            <h1 class="text-3xl font-bold mb-2">{{ course.title }}</h1>
+            <div class="max-w-5xl mx-auto px-6 pt-8 pb-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-stone-500 text-sm mb-4">
+                            <Link href="/dashboard" class="hover:text-stone-700">Dashboard</Link>
+                            <span>/</span>
+                            <span>Course</span>
+                            <span>/</span>
+                            <span class="text-stone-600">{{ course.status }}</span>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <!-- Enrollment Status -->
-                            <template v-if="isEnrolled">
-                                <span class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    Enrolled
-                                </span>
-                                <button
-                                    @click="leaveCourse"
-                                    class="px-4 py-2 border border-stone-500 text-stone-300 rounded-lg hover:bg-stone-700 transition-colors"
-                                >
-                                    Leave Course
-                                </button>
-                            </template>
-                            <template v-else>
-                                <button
-                                    @click="enrollInCourse"
-                                    :disabled="form.processing"
-                                    class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
-                                >
-                                    {{ form.processing ? 'Enrolling...' : 'Enroll Now' }}
-                                </button>
-                            </template>
-                        </div>
+                        <h1 class="text-3xl font-bold text-stone-800">{{ course.title }}</h1>
                     </div>
-                    <div class="flex items-center gap-6 text-stone-300 text-sm mt-6">
-                        <span class="flex items-center gap-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                            </svg>
-                            {{ course.modules?.length || 0 }} Weeks
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                            {{ course.contents?.length || 0 }} Lessons
-                        </span>
-                        <span v-if="course.start_date" class="flex items-center gap-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                            Started {{ new Date(course.start_date).toLocaleDateString() }}
-                        </span>
+                    <div class="flex items-center gap-3">
+                        <!-- Enrollment Status -->
+                        <template v-if="isEnrolled">
+                            <span class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                Enrolled
+                            </span>
+                            <button
+                                @click="leaveCourse"
+                                class="px-4 py-2 border border-stone-300 text-stone-600 rounded-lg hover:bg-stone-100 transition-colors"
+                            >
+                                Leave Course
+                            </button>
+                        </template>
+                        <template v-else>
+                            <button
+                                @click="enrollInCourse"
+                                :disabled="form.processing"
+                                class="px-6 py-2 bg-[#4A5D54] text-white rounded-lg hover:bg-[#4A5D54]/90 transition-colors disabled:opacity-50"
+                            >
+                                {{ form.processing ? 'Enrolling...' : 'Enroll Now' }}
+                            </button>
+                        </template>
                     </div>
+                </div>
+                <div class="flex items-center gap-6 text-stone-500 text-sm mt-4">
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        {{ course.modules?.length || 0 }} Weeks
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        {{ course.contents?.length || 0 }} Lessons
+                    </span>
+                    <span v-if="course.start_date" class="flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Started {{ new Date(course.start_date).toLocaleDateString() }}
+                    </span>
                 </div>
             </div>
 
             <!-- Course Content (only if enrolled) -->
-            <div v-if="isEnrolled" class="max-w-4xl mx-auto px-6 py-10">
+            <div v-if="isEnrolled" class="max-w-5xl mx-auto px-6 pb-10">
                 <!-- Modules -->
                 <div class="space-y-6">
                     <h2 class="text-xl font-semibold text-stone-800 mb-6">Course Curriculum</h2>
@@ -184,9 +184,3 @@ const getModuleLessons = (moduleId) => {
         </div>
     </AppLayout>
 </template>
-
-<style scoped>
-.bg-paper {
-    background-color: #FAFAF9;
-}
-</style>

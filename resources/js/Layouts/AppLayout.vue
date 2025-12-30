@@ -18,16 +18,30 @@ const props = defineProps({
 });
 
 const showNotifications = ref(false);
+const showUserMenu = ref(false);
 const initialNotificationCount = ref(0);
 
-// User data - in production, this would come from the server
+// User data from Inertia auth
 const user = computed(() => {
-    return usePage().props.auth?.user || {
-        name: 'Alex Chen',
-        initials: 'AC',
-        role: 'Student',
+    const pageUser = usePage().props.auth?.user;
+    if (pageUser) {
+        return {
+            name: pageUser.name || pageUser.email,
+            initials: getInitials(pageUser.name || pageUser.email),
+            role: pageUser.role || 'Student',
+        };
+    }
+    return {
+        name: 'Guest',
+        initials: 'G',
+        role: '',
     };
 });
+
+const getInitials = (name) => {
+    if (!name) return 'G';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+};
 
 // Sample courses for the sidebar - in production, these would be enrolled courses
 const enrolledCourses = computed(() => {
@@ -61,10 +75,13 @@ onMounted(() => {
     fetchInitialCount();
 });
 
-// Close dropdown when clicking outside
+// Close dropdowns when clicking outside
 const handleClickOutside = (event) => {
     if (showNotifications.value && !event.target.closest('.notification-container')) {
         showNotifications.value = false;
+    }
+    if (showUserMenu.value && !event.target.closest('.user-menu-container')) {
+        showUserMenu.value = false;
     }
 };
 
@@ -83,15 +100,19 @@ const toggleNotifications = () => {
 const refreshBell = () => {
     fetchInitialCount();
 };
+
+const toggleUserMenu = () => {
+    showUserMenu.value = !showUserMenu.value;
+};
 </script>
 
 <template>
-    <div class="flex h-screen bg-background overflow-hidden">
+    <div class="flex h-screen bg-background">
         <!-- Slim Rail Sidebar -->
         <SlimSidebar :courses="enrolledCourses" :user="user" />
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col overflow-hidden ml-[72px]">
+        <div class="flex-1 flex flex-col overflow-hidden ml-[72px] min-w-0">
             <!-- Top Bar -->
             <header
                 class="flex items-center justify-between h-16 px-6 bg-surface border-b border-slate-200"
@@ -127,13 +148,46 @@ const refreshBell = () => {
                     </div>
 
                     <!-- User Menu -->
-                    <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
-                        <div class="hidden sm:block text-right">
-                            <p class="text-sm font-medium text-slate-700">{{ user.name }}</p>
-                            <p class="text-xs text-slate-400">{{ user.role }}</p>
-                        </div>
-                        <div class="avatar avatar-md bg-primary text-white">
-                            {{ user.initials }}
+                    <div class="user-menu-container relative flex items-center gap-3 pl-4 border-l border-slate-200">
+                        <button
+                            @click="toggleUserMenu"
+                            class="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                        >
+                            <div class="hidden sm:block text-right">
+                                <p class="text-sm font-medium text-slate-700">{{ user.name }}</p>
+                                <p class="text-xs text-slate-400">{{ user.role }}</p>
+                            </div>
+                            <div class="avatar avatar-md bg-primary text-white">
+                                {{ user.initials }}
+                            </div>
+                        </button>
+
+                        <!-- User Dropdown -->
+                        <div
+                            v-if="showUserMenu"
+                            class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50"
+                        >
+                            <Link
+                                href="/profile"
+                                class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                            >
+                                Your Profile
+                            </Link>
+                            <Link
+                                href="/calendar"
+                                class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                            >
+                                Calendar
+                            </Link>
+                            <hr class="my-1 border-slate-200" />
+                            <form @submit.prevent="$inertia.post('/logout')">
+                                <button
+                                    type="submit"
+                                    class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                                >
+                                    Sign Out
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

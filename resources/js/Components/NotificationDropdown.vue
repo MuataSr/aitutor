@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { ref, onMounted, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
 
 const props = defineProps({
@@ -95,7 +95,6 @@ const handleOpen = () => {
   }
 };
 
-import { watch } from 'vue';
 watch(() => props.isOpen, (newVal) => {
   if (newVal) fetchNotifications();
 });
@@ -183,13 +182,13 @@ watch(() => props.isOpen, (newVal) => {
 
       <!-- Footer -->
       <div class="px-4 py-3 border-t border-stone-100 bg-stone-50">
-        <router-link
-          to="/notifications"
+        <Link
+          href="/notifications"
           class="block w-full text-center text-sm text-amber-600 hover:text-amber-700 font-medium"
           @click="emit('close')"
         >
           View all notifications
-        </router-link>
+        </Link>
       </div>
     </div>
   </Transition>

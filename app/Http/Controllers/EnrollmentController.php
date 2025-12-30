@@ -43,9 +43,11 @@ class EnrollmentController extends Controller
     public function destroy(Request $request, $courseId)
     {
         $user = $request->user();
+        $courseId = (int) $courseId;
 
+        // Check if enrolled and get role for validation
         $enrollment = CourseEnrollment::where('user_id', $user->id)
-            ->where('course_id', (int) $courseId)
+            ->where('course_id', $courseId)
             ->first();
 
         if (! $enrollment) {
@@ -57,7 +59,10 @@ class EnrollmentController extends Controller
             return back()->with('error', 'Instructors cannot leave their own course.');
         }
 
-        $enrollment->delete();
+        // Use query builder delete for composite key tables
+        CourseEnrollment::where('user_id', $user->id)
+            ->where('course_id', $courseId)
+            ->delete();
 
         return back()->with('success', 'You have left the course.');
     }

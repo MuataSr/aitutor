@@ -287,7 +287,6 @@ const deleteEvent = () => {
                             <input
                                 v-model="form.start_at"
                                 type="date"
-                                :value="selectedDate"
                                 required
                                 class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                             >

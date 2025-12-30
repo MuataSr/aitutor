@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Instructor\CourseGeneratorController;
 use App\Http\Controllers\Instructor\AssessmentController;
 use App\Http\Controllers\Instructor\GradebookController;
@@ -14,13 +16,34 @@ use App\Http\Controllers\EnrollmentController;
 use App\Models\Course;
 use App\Models\Content;
 
+// Authentication routes (guest only)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+// Logout (must be POST for security)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Root - redirect based on auth status
 Route::get('/', function () {
-    return Inertia::render('Dashboard');
-})->name('dashboard');
+    if (auth()->check()) {
+        return auth()->user()->role === 'instructor'
+            ? redirect()->route('instructor.dashboard')
+            : redirect()->route('dashboard');
+    }
+    return redirect()->route('login');
+})->name('root');
+
+// Dashboard (authenticated users only)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard')
+    ->middleware('auth');
 
 Route::get('/course/reader', function () {
     return Inertia::render('Course/Reader');
-})->name('course.reader');
+})->name('course.reader')
+    ->middleware('auth');
 
 Route::get('/course/{course}', function (Course $course) {
     $user = auth()->user();
@@ -45,7 +68,8 @@ Route::get('/course/{course}/lesson/{lesson}', function (Course $course, Content
         'course' => $course,
         'lesson' => $lesson,
     ]);
-})->name('course.lesson.show');
+})->name('course.lesson.show')
+    ->middleware('auth');
 
 Route::get('/instructor/create', function () {
     return Inertia::render('Instructor/Create');
@@ -234,13 +258,20 @@ Route::delete('/cohorts/{cohort}', [CohortController::class, 'destroy'])
 // ==================== USER PROFILE ====================
 
 Route::get('/profile', [ProfileController::class, 'show'])
-    ->name('profile.show');
+    ->name('profile.show')
+    ->middleware('auth');
 Route::patch('/profile', [ProfileController::class, 'update'])
-    ->name('profile.update');
+    ->name('profile.update')
+    ->middleware('auth');
 Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])
-    ->name('profile.avatar');
+    ->name('profile.avatar')
+    ->middleware('auth');
 Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
-    ->name('profile.password');
+    ->name('profile.password')
+    ->middleware('auth');
+Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])
+    ->name('profile.notifications')
+    ->middleware('auth');
 
 // ==================== CALENDAR ====================
 
@@ -258,11 +289,14 @@ Route::get('/calendar/events', [CalendarController::class, 'getEvents'])
 // ==================== COURSE ENROLLMENT ====================
 
 Route::post('/enrollment', [EnrollmentController::class, 'store'])
-    ->name('enrollment.store');
+    ->name('enrollment.store')
+    ->middleware('auth');
 Route::delete('/enrollment/{course}', [EnrollmentController::class, 'destroy'])
-    ->name('enrollment.destroy');
+    ->name('enrollment.destroy')
+    ->middleware('auth');
 Route::get('/enrollment/{course}/status', [EnrollmentController::class, 'status'])
-    ->name('enrollment.status');
+    ->name('enrollment.status')
+    ->middleware('auth');
 
 // ==================== THE CIPHER: LIVEKIT VIDEO CLASSROOM ====================
 
