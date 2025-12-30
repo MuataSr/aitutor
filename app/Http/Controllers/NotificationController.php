@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Notification;
 use App\Services\NotificationService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
@@ -23,6 +23,13 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
 
         $query = Notification::where('user_id', $user->id)
             ->newest()
@@ -58,6 +65,14 @@ class NotificationController extends Controller
     public function unreadCount(): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'success',
+                'count' => 0,
+            ]);
+        }
+
         $count = $this->notificationService->getUnreadCount($user->id);
 
         return response()->json([
@@ -69,9 +84,17 @@ class NotificationController extends Controller
     /**
      * Get recent unread notifications (for dropdown).
      */
-    public function recent(Request $Request): JsonResponse
+    public function recent(Request $request): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'success',
+                'notifications' => [],
+                'unread_count' => 0,
+            ]);
+        }
 
         $notifications = Notification::where('user_id', $user->id)
             ->unread()
@@ -106,11 +129,18 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
 
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
+
         $notification = Notification::where('id', $id)
             ->where('user_id', $user->id)
             ->first();
 
-        if (!$notification) {
+        if (! $notification) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Notification not found',
@@ -131,6 +161,14 @@ class NotificationController extends Controller
     public function markAllAsRead(): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
+
         $count = $this->notificationService->markAllAsRead($user->id);
 
         return response()->json([
@@ -147,11 +185,18 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
 
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
+
         $notification = Notification::where('id', $id)
             ->where('user_id', $user->id)
             ->first();
 
-        if (!$notification) {
+        if (! $notification) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Notification not found',
@@ -172,6 +217,13 @@ class NotificationController extends Controller
     public function clearRead(): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
 
         $count = Notification::where('user_id', $user->id)
             ->read()

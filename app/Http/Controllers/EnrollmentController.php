@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\CourseEnrollment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class EnrollmentController extends Controller
 {
@@ -14,7 +13,7 @@ class EnrollmentController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        $courseId = $request->input('course_id');
+        $courseId = (int) $request->input('course_id');
 
         // Check if already enrolled
         $existing = CourseEnrollment::where('user_id', $user->id)
@@ -25,13 +24,14 @@ class EnrollmentController extends Controller
             return back()->with('error', 'You are already enrolled in this course.');
         }
 
-        // Create enrollment
+        // Create enrollment (uses created_at timestamp automatically)
         CourseEnrollment::create([
             'user_id' => $user->id,
             'course_id' => $courseId,
             'role' => 'student',
             'approved' => 'y', // Auto-approve for now
-            'enrolled_at' => now(),
+            'privileges' => 0,
+            'last_cid' => 0,
         ]);
 
         return back()->with('success', 'Successfully enrolled in the course.');
@@ -45,10 +45,10 @@ class EnrollmentController extends Controller
         $user = $request->user();
 
         $enrollment = CourseEnrollment::where('user_id', $user->id)
-            ->where('course_id', $courseId)
+            ->where('course_id', (int) $courseId)
             ->first();
 
-        if (!$enrollment) {
+        if (! $enrollment) {
             return back()->with('error', 'You are not enrolled in this course.');
         }
 
@@ -70,7 +70,7 @@ class EnrollmentController extends Controller
         $user = $request->user();
 
         $enrollment = CourseEnrollment::where('user_id', $user->id)
-            ->where('course_id', $courseId)
+            ->where('course_id', (int) $courseId)
             ->first();
 
         return response()->json([

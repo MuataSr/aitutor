@@ -10,19 +10,30 @@ class CourseEnrollment extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'course_enrollment';
+
     protected $fillable = [
         'course_id',
         'user_id',
         'role',
-        'status',
         'approved',
         'privileges',
-        'enrolled_at',
+        'last_cid',
     ];
 
-    protected $casts = [
-        'enrolled_at' => 'datetime',
-    ];
+    /**
+     * The attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'approved' => 'string',
+            'privileges' => 'integer',
+            'last_cid' => 'integer',
+        ];
+    }
 
     /**
      * Get the course.

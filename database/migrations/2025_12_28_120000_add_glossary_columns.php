@@ -32,9 +32,12 @@ return new class extends Migration
             // Index may not exist
         }
 
-        Schema::table('glossary_terms', function (Blueprint $table) {
-            $table->unique(['content_id', 'term'], 'unique_content_term');
-        });
+        // Only add unique index if it doesn't already exist
+        try {
+            DB::statement('CREATE UNIQUE INDEX IF NOT EXISTS unique_content_term ON glossary_terms (content_id, term)');
+        } catch (\Exception $e) {
+            // Index may already exist, ignore
+        }
     }
 
     public function down(): void
