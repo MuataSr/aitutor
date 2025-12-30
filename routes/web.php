@@ -263,3 +263,25 @@ Route::delete('/enrollment/{course}', [EnrollmentController::class, 'destroy'])
     ->name('enrollment.destroy');
 Route::get('/enrollment/{course}/status', [EnrollmentController::class, 'status'])
     ->name('enrollment.status');
+
+// ==================== THE CIPHER: LIVEKIT VIDEO CLASSROOM ====================
+
+use App\Http\Controllers\CipherController;
+
+Route::prefix('cipher')->group(function () {
+    // Create a new session
+    Route::post('/course/{course}/create', [CipherController::class, 'createSession'])
+        ->name('cipher.create');
+
+    // Join existing session
+    Route::get('/session/{session}', [CipherController::class, 'joinSession'])
+        ->name('cipher.join');
+
+    // End a session
+    Route::post('/session/{session}/end', [CipherController::class, 'endSession'])
+        ->name('cipher.end');
+
+    // List active sessions for a course
+    Route::get('/course/{course}/sessions', [CipherController::class, 'listSessions'])
+        ->name('cipher.list');
+});

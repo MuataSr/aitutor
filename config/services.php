@@ -43,4 +43,10 @@ return [
         'temperature' => env('AI_TEMPERATURE', 0.7),
     ],
 
+    'livekit' => [
+        'url' => env('LIVEKIT_URL', ''),
+        'api_key' => env('LIVEKIT_API_KEY', ''),
+        'api_secret' => env('LIVEKIT_API_SECRET', ''),
+    ],
+
 ];
