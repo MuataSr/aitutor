@@ -1,3 +1,8 @@
+> **Status:** an early foundation build from late 2025, kept public as a reference for the
+> Laravel 12 + Vue 3 + Inertia stack. It is not under active development.
+> For the current free, open study apps see [Sabal](https://fcle.mu2.solutions) (FCLE) and
+> [Tupelo Honey](https://tupelo.mu2.solutions) (TEAS and HESI A2).
+
 # aitutor
 
 AI-Powered Learning Management System built with Laravel 12, Vue 3, and Inertia.js.
